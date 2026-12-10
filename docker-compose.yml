@@ -1,0 +1,46 @@
+services:
+  mysqldb:
+    image: mysql:8
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gestion_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - devops-net
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: marambnm/gestion-backend:1.0.0
+    container_name: backend
+    depends_on:
+      - mysqldb
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/gestion_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    ports:
+      - "8089:8080"
+    networks:
+      - devops-net
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: marambnm/gestion-frontend:1.0.0
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - devops-net
+    restart: unless-stopped
+
+networks:
+  devops-net:
+
+volumes:
+  mysql-data:
